@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AppCompiler — Build apps from plain English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-icon">⚡</div>
+      <span>AppCompiler</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#pipeline">Pipeline</a>
+    </div>
+    <div class="nav-right">
+      <div id="providerBadge" class="provider-badge hidden"></div>
+      <button class="btn-stats" id="statsBtn">Metrics</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">AI-Powered App Compiler</div>
+    <h1>Turn ideas into<br><span class="hero-highlight">complete apps</span></h1>
+    <p class="hero-sub">Describe any application in plain English. Get production-ready UI, API, database, and auth schemas — validated, consistent, and executable.</p>
+
+    <!-- MAIN PROMPT INPUT -->
+    <div class="prompt-box" id="promptBox">
+      <div class="prompt-inner">
+        <textarea id="promptInput" placeholder="Describe your app — e.g. &quot;Build a CRM with login, contacts, dashboard, role-based access, and premium plan with payments. Admins can see analytics.&quot;" rows="3"></textarea>
+        <div class="prompt-actions">
+          <div class="prompt-examples">
+            <span>Try:</span>
+            <button class="chip" data-prompt="Build a CRM with login, contacts, dashboard, role-based access, and premium plan with payments. Admins can see analytics.">CRM</button>
+            <button class="chip" data-prompt="E-commerce platform with product listings, shopping cart, Stripe checkout, order tracking, and a vendor portal where vendors manage their own products.">E-commerce</button>
+            <button class="chip" data-prompt="Project management tool. Teams create boards, sprints, and issues. Issues have statuses, assignees, and comments. Managers view analytics.">PM Tool</button>
+            <button class="chip" data-prompt="Build me an app." class="chip chip-edge">Edge case</button>
+          </div>
+          <div class="prompt-right">
+            <select id="costMode">
+              <option value="balanced">Balanced</option>
+              <option value="fast">Fast</option>
+              <option value="quality">Quality</option>
+            </select>
+            <button id="generateBtn" class="btn-generate">
+              Generate app
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRUST BADGES -->
+    <div class="trust-row">
+      <div class="trust-item"><span class="trust-dot green"></span>4-stage pipeline</div>
+      <div class="trust-item"><span class="trust-dot blue"></span>10 validation checks</div>
+      <div class="trust-item"><span class="trust-dot orange"></span>Auto-repair engine</div>
+      <div class="trust-item"><span class="trust-dot green"></span>Executable output</div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE PROGRESS (shown while generating) -->
+<section id="pipelineSection" class="pipeline-section hidden">
+  <div class="section-inner">
+    <div class="pipeline-header">
+      <h2 class="section-title">Compiling your app <span id="totalTimer" class="timer-badge">0.0s</span></h2>
+    </div>
+    <div class="stages-row">
+      <div class="stage-card" id="stage-intent" data-stage="intent">
+        <div class="stage-num">01</div>
+        <div class="stage-label">Intent Extraction</div>
+        <div class="stage-model">llama-3.3-70b</div>
+        <div class="stage-status-text">waiting...</div>
+        <div class="stage-bar"><div class="stage-bar-fill"></div></div>
+      </div>
+      <div class="stage-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="stage-card" id="stage-design" data-stage="design">
+        <div class="stage-num">02</div>
+        <div class="stage-label">System Design</div>
+        <div class="stage-model">llama-3.3-70b</div>
+        <div class="stage-status-text">waiting...</div>
+        <div class="stage-bar"><div class="stage-bar-fill"></div></div>
+      </div>
+      <div class="stage-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="stage-card" id="stage-schema" data-stage="schema">
+        <div class="stage-num">03</div>
+        <div class="stage-label">Schema Generation</div>
+        <div class="stage-model">llama-3.3-70b</div>
+        <div class="stage-status-text">waiting...</div>
+        <div class="stage-bar"><div class="stage-bar-fill"></div></div>
+      </div>
+      <div class="stage-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="stage-card" id="stage-validate" data-stage="validate">
+        <div class="stage-num">V</div>
+        <div class="stage-label">Validation</div>
+        <div class="stage-model">10 checks</div>
+        <div class="stage-status-text">waiting...</div>
+        <div class="stage-bar"><div class="stage-bar-fill"></div></div>
+      </div>
+      <div class="stage-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="stage-card" id="stage-refine" data-stage="refine">
+        <div class="stage-num">04</div>
+        <div class="stage-label">Repair &amp; Refine</div>
+        <div class="stage-model">llama-3.3-70b</div>
+        <div class="stage-status-text">waiting...</div>
+        <div class="stage-bar"><div class="stage-bar-fill"></div></div>
+      </div>
+      <div class="stage-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="stage-card" id="stage-runtime" data-stage="runtime">
+        <div class="stage-num">✓</div>
+        <div class="stage-label">Runtime Check</div>
+        <div class="stage-model">execution sim</div>
+        <div class="stage-status-text">waiting...</div>
+        <div class="stage-bar"><div class="stage-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTPUT -->
+<section id="outputSection" class="output-section hidden">
+  <div class="section-inner">
+
+    <!-- Summary row -->
+    <div id="summaryRow" class="summary-row"></div>
+
+    <!-- Assumptions / Ambiguities callout -->
+    <div id="calloutBox" class="callout-box hidden"></div>
+
+    <!-- Tabs -->
+    <div class="output-card">
+      <div class="output-tabs">
+        <button class="otab active" data-tab="config">Full Config</button>
+        <button class="otab" data-tab="intent">Intent</button>
+        <button class="otab" data-tab="design">Design</button>
+        <button class="otab" data-tab="db">Database</button>
+        <button class="otab" data-tab="api">API</button>
+        <button class="otab" data-tab="auth">Auth</button>
+        <button class="otab" data-tab="validation">Validation</button>
+        <button class="otab" data-tab="execution">Execution</button>
+        <div class="otab-spacer"></div>
+        <button class="btn-copy-tab" id="mainCopy">Copy JSON</button>
+      </div>
+
+      <div class="otab-panels">
+        <div class="otab-panel active" id="tab-config"><pre class="codeblock" id="jsonConfig"></pre></div>
+        <div class="otab-panel" id="tab-intent"><pre class="codeblock" id="jsonIntent"></pre></div>
+        <div class="otab-panel" id="tab-design"><pre class="codeblock" id="jsonDesign"></pre></div>
+        <div class="otab-panel" id="tab-db"><pre class="codeblock" id="jsonDb"></pre></div>
+        <div class="otab-panel" id="tab-api"><pre class="codeblock" id="jsonApi"></pre></div>
+        <div class="otab-panel" id="tab-auth"><pre class="codeblock" id="jsonAuth"></pre></div>
+        <div class="otab-panel" id="tab-validation"><div id="valContent" class="prose-panel"></div></div>
+        <div class="otab-panel" id="tab-execution"><div id="execContent" class="prose-panel"></div></div>
+      </div>
+    </div>
+
+    <!-- Build again -->
+    <div class="build-again">
+      <button class="btn-outline" id="buildAgainBtn">← Build another app</button>
+    </div>
+  </div>
+</section>
+
+<!-- ERROR -->
+<div id="errorSection" class="error-section hidden">
+  <div class="section-inner">
+    <div class="error-card">
+      <div class="error-icon">⚠</div>
+      <div class="error-title">Pipeline error</div>
+      <pre id="errorMsg"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-inner">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-h2">A compiler, not a chatbot</h2>
+    <p class="section-desc">AppCompiler runs a structured 4-stage pipeline with validation and auto-repair — the same principle as a software compiler, applied to app generation.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-icon" style="background:#EEF3FF;color:#116DFF">🔍</div>
+        <h3>Intent Extraction</h3>
+        <p>Parses your description into structured intent — features, roles, entities, ambiguities, and assumptions made explicit.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon" style="background:#FFF8EE;color:#FF983B">🏗️</div>
+        <h3>System Design</h3>
+        <p>Converts intent into full application architecture — pages, entity relationships, user flows, and role definitions.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon" style="background:#F0FFF8;color:#00A86B">📐</div>
+        <h3>Schema Generation</h3>
+        <p>Produces UI config, API endpoints, database schema, auth rules, and business logic as strict, typed JSON.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon" style="background:#FFFBEE;color:#F0A500">🔧</div>
+        <h3>Validate &amp; Repair</h3>
+        <p>Runs 10 cross-layer consistency checks. If issues are found, a targeted repair engine fixes only the broken parts — not a full retry.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS MODAL -->
+<div id="statsModal" class="modal hidden">
+  <div class="modal-overlay" id="modalOverlay"></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>Pipeline Metrics</span>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div id="statsContent" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
