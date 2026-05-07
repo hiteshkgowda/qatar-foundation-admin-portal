@@ -1,12 +1,10 @@
 services:
   - type: web
-    name: appcompiler
+    name: qatarfoundation
     runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: python pipeline_api.py
+    buildCommand: pip install flask werkzeug
+    startCommand: python app.py
     envVars:
-      - key: GROQ_API_KEY
-        sync: false
       - key: PORT
         value: 10000
     plan: free
